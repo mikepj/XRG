@@ -30,8 +30,14 @@
 
 - (instancetype)initWithBatteryDictionary:(NSDictionary *)batteryDictionary {
     if (self = [super init]) {
-        self.totalCapacity = [batteryDictionary[@"AppleRawMaxCapacity"] integerValue];
-        self.currentCharge = [batteryDictionary[@"AppleRawCurrentCapacity"] integerValue];
+        if (batteryDictionary[@"BatteryData"] != nil) {
+            self.totalCapacity = [batteryDictionary[@"BatteryData"][@"AppleRawMaxCapacity"] integerValue];
+            self.currentCharge = [batteryDictionary[@"BatteryData"][@"AppleRawCurrentCapacity"] integerValue];
+        }
+        else {
+            self.totalCapacity = [batteryDictionary[@"AppleRawMaxCapacity"] integerValue];
+            self.currentCharge = [batteryDictionary[@"AppleRawCurrentCapacity"] integerValue];
+        }
         self.amperage = (CGFloat)[batteryDictionary[@"Amperage"] integerValue] / 1000;
         self.voltage = (CGFloat)[batteryDictionary[@"Voltage"] integerValue] / 1000;
         self.minutesRemaining = [batteryDictionary[@"TimeRemaining"] integerValue];
@@ -73,7 +79,7 @@
     NSMutableArray *newBatteries = [NSMutableArray array];
     
     io_iterator_t ioObjects = 0;
-    kern_return_t kr = IOServiceGetMatchingServices(kIOMasterPortDefault,
+    kern_return_t kr = IOServiceGetMatchingServices(kIOMainPortDefault,
                                                     IOServiceMatching("IOPMPowerSource"),
                                                     &ioObjects);
     if (kr != KERN_SUCCESS) return;
