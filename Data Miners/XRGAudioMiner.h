@@ -35,6 +35,9 @@ typedef struct {
     float fftReal[XRGAudioFFTBinCount];
     float fftImaginary[XRGAudioFFTBinCount];
     float fftPower[XRGAudioFFTBinCount];
+    double bandSampleRate;
+    vDSP_Length bandStartBins[XRGAudioBandCount];
+    vDSP_Length bandBinCounts[XRGAudioBandCount];
 }
 
 - (void)startWithCompletion:(void (^)(BOOL started))completion;

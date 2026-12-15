@@ -129,19 +129,40 @@
         return NO;
     }
     lastGeneration = audioBuffer.generation;
-    double binWidth = audioBuffer.sampleRate / (double)XRGAudioFFTSize;
+    double sampleRate = audioBuffer.sampleRate;
     unsigned writeIndex = audioBuffer.writeIndex;
     memcpy(fftFrame, audioBuffer.samples + writeIndex, (XRGAudioFFTSize - writeIndex) * sizeof(float));
     memcpy(fftFrame + XRGAudioFFTSize - writeIndex, audioBuffer.samples, writeIndex * sizeof(float));
     os_unfair_lock_unlock(&audioBuffer.lock);
 
+    float maxSample;
+    vDSP_maxmgv(fftFrame, 1, &maxSample, XRGAudioFFTSize);
+    if (maxSample == 0) {
+        memset(levels, 0, XRGAudioBandCount * sizeof(*levels));
+        return YES;
+    }
+
+    if (bandSampleRate != sampleRate) {
+        [self updateBandBinsForSampleRate:sampleRate];
+    }
     vDSP_vmul(fftFrame, 1, fftWindow, 1, fftFrame, 1, XRGAudioFFTSize);
     DSPSplitComplex frequencyBins = {fftReal, fftImaginary};
     vDSP_ctoz((const DSPComplex *)fftFrame, 2, &frequencyBins, 1, XRGAudioFFTBinCount);
     vDSP_fft_zrip(fftSetup, &frequencyBins, 1, XRGAudioFFTLog2, FFT_FORWARD);
     vDSP_zvmags(&frequencyBins, 1, fftPower, 1, XRGAudioFFTBinCount);
 
-    // Log-spaced bands, with a 60 dB display range below full scale.
+    for (unsigned band = 0; band < XRGAudioBandCount; band++) {
+        float power;
+        vDSP_maxv(fftPower + bandStartBins[band], 1, &power, bandBinCounts[band]);
+        float amplitude = sqrtf(power) * (2.0f / (float)XRGAudioFFTSize);
+        levels[band] = [self displayLevel:amplitude];
+    }
+    return YES;
+}
+
+- (void) updateBandBinsForSampleRate:(double)sampleRate {
+    bandSampleRate = sampleRate;
+    double binWidth = sampleRate / XRGAudioFFTSize;
     double highFrequency = MIN(20000.0, (XRGAudioFFTBinCount - 1) * binWidth);
     double bandRatio = pow(highFrequency / 40.0, 1.0 / (double)XRGAudioBandCount);
     double edge = 40.0;
@@ -149,12 +170,9 @@
         unsigned first = MAX(1, (unsigned)round(edge / binWidth));
         edge *= bandRatio;
         unsigned end = MIN(XRGAudioFFTBinCount, MAX(first + 1, (unsigned)round(edge / binWidth)));
-        float power = 0;
-        vDSP_maxv(fftPower + first, 1, &power, end - first);
-        float amplitude = sqrtf(power) * (2.0f / (float)XRGAudioFFTSize);
-        levels[band] = [self displayLevel:amplitude];
+        bandStartBins[band] = first;
+        bandBinCounts[band] = end - first;
     }
-    return YES;
 }
 
 - (void) receiveAudio:(const AudioBufferList *)input {
@@ -181,15 +199,23 @@
     }
     if (frames == 0) return;
 
+    if (frames > XRGAudioFFTSize) {
+        size_t skippedSamples = (size_t)(frames - XRGAudioFFTSize) * stride;
+        left += skippedSamples;
+        right += skippedSamples;
+        frames = XRGAudioFFTSize;
+    }
     XRGAudioBuffer *ring = &audioBuffer;
     if (!os_unfair_lock_trylock(&ring->lock)) return;
 
-    for (unsigned i = 0; i < frames; i++) {
-        float leftSample = left[i * stride];
-        float rightSample = right[i * stride];
-        ring->samples[ring->writeIndex] = 0.5f * (leftSample + rightSample);
-        ring->writeIndex = (ring->writeIndex + 1) & (XRGAudioFFTSize - 1);
+    const float gain = 0.5f;
+    unsigned firstFrames = MIN(frames, XRGAudioFFTSize - ring->writeIndex);
+    vDSP_vasm(left, stride, right, stride, &gain, ring->samples + ring->writeIndex, 1, firstFrames);
+    if (firstFrames < frames) {
+        size_t offset = (size_t)firstFrames * stride;
+        vDSP_vasm(left + offset, stride, right + offset, stride, &gain, ring->samples, 1, frames - firstFrames);
     }
+    ring->writeIndex = (ring->writeIndex + frames) & (XRGAudioFFTSize - 1);
     ring->available = MIN(XRGAudioFFTSize, ring->available + frames);
     ring->generation++;
     os_unfair_lock_unlock(&ring->lock);

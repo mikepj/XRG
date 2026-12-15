@@ -3,7 +3,7 @@
 
 static const CGFloat AudioColumnMinWidth = 3;
 static const CGFloat AudioSegmentMinHeight = 3;
-static const NSInteger AudioMaxSegments = 24;
+#define AudioMaxSegments (24)
 static const float AudioMeterLevelFallPerUpdate = 0.045f;
 static const float AudioMeterPeakFallPerUpdate = 0.024f;
 static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
@@ -93,16 +93,21 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
     float bandLevels[XRGAudioBandCount] = {0};
     BOOL hasNewAudio = [audioMiner readLevels:bandLevels];
     if (!receivedAudio && !hasNewAudio) return;
+    BOOL needsDisplay = !receivedAudio;
     receivedAudio = YES;
 
     NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
     for (NSUInteger band = 0; band < XRGAudioBandCount; band++) {
-        [self updateMeter:&bands[band] input:bandLevels[band] atTime:now];
+        if ([self updateMeter:&bands[band] input:bandLevels[band] atTime:now]) {
+            needsDisplay = YES;
+        }
     }
-    [self setNeedsDisplay:YES];
+    if (needsDisplay) [self setNeedsDisplay:YES];
 }
 
-- (void) updateMeter:(XRGAudioMeter *)meter input:(float)input atTime:(NSTimeInterval)now {
+- (BOOL) updateMeter:(XRGAudioMeter *)meter input:(float)input atTime:(NSTimeInterval)now {
+    float previousLevel = meter->level;
+    float previousPeak = meter->peak;
     meter->level = fmaxf(input, meter->level - AudioMeterLevelFallPerUpdate);
     if (meter->level >= meter->peak) {
         meter->peak = meter->level;
@@ -110,6 +115,7 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
     } else if (now >= meter->holdUntil) {
         meter->peak = fmaxf(meter->level, meter->peak - AudioMeterPeakFallPerUpdate);
     }
+    return previousLevel != meter->level || previousPeak != meter->peak;
 }
 
 - (void) drawRect:(NSRect)dirtyRect {
@@ -143,9 +149,11 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
     NSInteger segments = MIN(AudioMaxSegments, (NSInteger)(height / AudioSegmentMinHeight));
     CGFloat segment = height / segments;
     CGFloat barWidth = column - gap;
-    NSBezierPath *grid = [NSBezierPath bezierPath];
-    NSBezierPath *litSegments = [NSBezierPath bezierPath];
-    NSBezierPath *peakMarkers = [NSBezierPath bezierPath];
+    CGRect cells[XRGAudioBandCount * AudioMaxSegments];
+    CGRect peakMarkers[XRGAudioBandCount];
+    size_t litCount = 0;
+    size_t firstDimCell = sizeof(cells) / sizeof(*cells);
+    size_t peakCount = 0;
     for (NSUInteger index = 0; index < columns; index++) {
         // Keep narrow bars readable by combining neighboring frequency bands.
         NSUInteger firstBand = index * XRGAudioBandCount / columns;
@@ -159,13 +167,14 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
         CGFloat x = NSMinX(bounds) + column * index;
         if (compact) {
             CGFloat litHeight = height * level;
-            [litSegments appendBezierPathWithRect:NSMakeRect(x, barBase, barWidth, litHeight)];
-            [grid appendBezierPathWithRect:NSMakeRect(x, barBase + litHeight, barWidth, height - litHeight)];
+            if (litHeight > 0) cells[litCount++] = CGRectMake(x, barBase, barWidth, litHeight);
+            if (litHeight < height) {
+                cells[--firstDimCell] = CGRectMake(x, barBase + litHeight, barWidth, height - litHeight);
+            }
             if (peakLevel > 0) {
                 CGFloat peakHeight = height * peakLevel;
                 CGFloat markerHeight = MIN(2, peakHeight);
-                [peakMarkers appendBezierPathWithRect:NSMakeRect(x, barBase + peakHeight - markerHeight,
-                                                               barWidth, markerHeight)];
+                peakMarkers[peakCount++] = CGRectMake(x, barBase + peakHeight - markerHeight, barWidth, markerHeight);
             }
             continue;
         }
@@ -173,16 +182,28 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
         NSInteger peak = (NSInteger)ceil(peakLevel * segments) - 1;
 
         for (NSInteger row = 0; row < segments; row++) {
-            NSRect cell = NSMakeRect(x, barBase + row * segment, barWidth, segment - gap);
-            NSBezierPath *segmentsPath = row < lit ? litSegments : grid;
-            [segmentsPath appendBezierPathWithRect:cell];
+            CGRect cell = CGRectMake(x, barBase + row * segment, barWidth, segment - gap);
+            if (row < lit) {
+                cells[litCount++] = cell;
+            } else {
+                cells[--firstDimCell] = cell;
+            }
         }
         if (peak >= 0) {
             CGFloat markerY = barBase + peak * segment + segment - gap - 2;
-            [peakMarkers appendBezierPathWithRect:NSMakeRect(x, markerY, barWidth, 2)];
+            peakMarkers[peakCount++] = CGRectMake(x, markerY, barWidth, 2);
         }
     }
-    [self fillMeterGrid:grid litSegments:litSegments peakMarkers:peakMarkers];
+
+    // The two colors share one rectangle buffer, filled from opposite ends.
+    CGContextRef context = NSGraphicsContext.currentContext.CGContext;
+    NSColor *barColor = appSettings.graphFG1Color;
+    [[barColor colorWithAlphaComponent:barColor.alphaComponent * 0.14] setFill];
+    CGContextFillRects(context, cells + firstDimCell, sizeof(cells) / sizeof(*cells) - firstDimCell);
+    [barColor setFill];
+    CGContextFillRects(context, cells, litCount);
+    [appSettings.graphFG2Color setFill];
+    CGContextFillRects(context, peakMarkers, peakCount);
 
     [self drawStatusInRect:NSMakeRect(NSMinX(footerRect), barBase, NSWidth(footerRect), height)];
 
@@ -190,16 +211,6 @@ static const NSTimeInterval AudioMeterPeakHoldDuration = 0.25;
         [bass drawInRect:footerRect withAttributes:leftAttributes];
         [treble drawInRect:footerRect withAttributes:rightAttributes];
     }
-}
-
-- (void) fillMeterGrid:(NSBezierPath *)grid litSegments:(NSBezierPath *)litSegments peakMarkers:(NSBezierPath *)peakMarkers {
-    NSColor *barColor = appSettings.graphFG1Color;
-    [[barColor colorWithAlphaComponent:barColor.alphaComponent * 0.14] setFill];
-    [grid fill];
-    [barColor setFill];
-    [litSegments fill];
-    [appSettings.graphFG2Color setFill];
-    [peakMarkers fill];
 }
 
 - (void) drawStatusInRect:(NSRect)rect {
