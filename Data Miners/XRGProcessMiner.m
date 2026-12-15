@@ -25,7 +25,37 @@
 
 @implementation XRGProcessMiner
 
+- (instancetype) init {
+    self = [super init];
+    if (self) {
+        self.processes = @[];
+        [self graphUpdate:nil];
+    }
+    return self;
+}
+
 - (void) graphUpdate:(NSTimer *)aTimer {
+    @synchronized(self) {
+        if (self.refreshInProgress) return;
+        self.refreshInProgress = YES;
+    }
+
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        @try {
+            self.processes = [self collectProcesses];
+        }
+        @catch (NSException *e) {
+            self.processes = @[];
+            NSLog(@"Unable to collect process information: %@", e.reason);
+        }
+
+        @synchronized(self) {
+            self.refreshInProgress = NO;
+        }
+    });
+}
+
+- (NSArray *) collectProcesses {
 	// Init the task.
 	NSTask *task = [[NSTask alloc] init];
 	[task setLaunchPath:@"/bin/ps"];
@@ -44,6 +74,9 @@
 	// Get the output string from the file handle data.
 	NSString *outputString = [[NSString alloc] initWithData:[file readDataToEndOfFile] encoding:NSUTF8StringEncoding];
 	
+	[task waitUntilExit];
+    if (task.terminationStatus != 0 || outputString.length == 0) return @[];
+
 	// Parse the output string.
 	NSArray *outputLines = [outputString componentsSeparatedByString:@"\n"];
 	NSMutableArray *newProcessArray = [NSMutableArray arrayWithCapacity:[outputLines count]];
@@ -90,7 +123,7 @@
 		}
 	}
 	
-	[self setProcesses:newProcessArray];
+	return newProcessArray;
 }
 
 - (NSArray *) processesSortedByCPUUsage {

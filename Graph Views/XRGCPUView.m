@@ -353,7 +353,12 @@
     // Need to get our process list.
 	[processMiner graphUpdate:nil];
 	NSArray *sortedProcesses = [processMiner processesSortedByCPUUsage];
-	for (NSInteger i = 0; i < 10; i++) {
+    if (sortedProcesses.count == 0) {
+        tMI = [[NSMenuItem alloc] initWithTitle:@"Process information unavailable" action:NULL keyEquivalent:@""];
+        [tMI setEnabled:NO];
+        [myMenu addItem:tMI];
+    }
+	for (NSUInteger i = 0; i < MIN((NSUInteger)10, sortedProcesses.count); i++) {
 		NSDictionary *process = sortedProcesses[i];
 		CGFloat cpu = [process[XRGProcessPercentCPU] floatValue];
 		NSInteger pid = [process[XRGProcessID] intValue];

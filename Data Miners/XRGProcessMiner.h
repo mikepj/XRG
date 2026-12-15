@@ -32,7 +32,8 @@
 
 @interface XRGProcessMiner : NSObject
 
-@property NSArray *processes;
+@property BOOL refreshInProgress;
+@property (atomic) NSArray *processes;
 
 - (void) graphUpdate:(NSTimer *)aTimer;
 
