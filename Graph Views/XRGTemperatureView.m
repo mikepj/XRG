@@ -104,10 +104,10 @@
 }
 
 - (void)graphUpdate:(NSTimer *)aTimer {
-    [[XRGTemperatureMiner shared] updateCurrentTemperatures:[XRGTemperatureView showUnknownSensors]];
-    [self checkForConfiguredSensors];
-
-    [self setNeedsDisplay: YES];
+    [[XRGTemperatureMiner shared] updateCurrentTemperatures:[XRGTemperatureView showUnknownSensors] completion:^{
+        [self checkForConfiguredSensors];
+        [self setNeedsDisplay:YES];
+    }];
 }
 
 - (void)drawRect:(NSRect)inRect {

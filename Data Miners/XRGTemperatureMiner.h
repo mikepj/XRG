@@ -66,6 +66,12 @@
     host_name_port_t			host;
     host_basic_info_data_t		hostInfo;
     NSInteger                   numCPUs;
+
+@private
+    dispatch_queue_t sensorQueue;
+    BOOL sensorReadPending;
+    NSTimeInterval lastFanRead;
+    NSArray<XRGFan *> *fanCache;
 }
 
 @property (nonnull) SMCSensors *smcSensors;
@@ -76,12 +82,10 @@
 - (void)reset;
 - (NSInteger)numberOfCPUs;
 
-- (void)updateCurrentTemperatures:(BOOL)includeUnknown;
+- (void)updateCurrentTemperatures:(BOOL)includeUnknown completion:(void (^ _Nonnull)(void))completion;
 
 - (nonnull NSArray<NSString *> *)locationKeysIncludingUnknown:(BOOL)includeUnknown;
 - (nonnull NSArray<NSString *> *)allSensorKeys;
-- (void)regenerateLocationKeyOrder;
-- (void)setCurrentValue:(float)value andUnits:(nullable NSString *)units forLocation:(nonnull NSString *)location;
 
 - (nullable XRGSensorData *)sensorForLocation:(nonnull NSString *)location;
 - (BOOL)isFanSensor:(nonnull XRGSensorData *)sensor;
