@@ -136,6 +136,7 @@ typedef struct network_interface_stats {
 #define XRG_showStockGraph				@"showStockGraph"
 #define XRG_showBatteryGraph			@"showBatteryGraph"
 #define XRG_showTemperatureGraph        @"showTemperatureGraph"
+#define XRG_showAudioGraph              @"showAudioGraph"
 
 #define XRG_CPUOrder					@"CPUOrder"
 #define XRG_NetworkOrder				@"NetworkOrder"

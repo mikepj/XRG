@@ -237,6 +237,10 @@
     [defs setObject: ([showWeatherGraph state] == NSOnState ? @"YES" : @"NO")        forKey:XRG_showWeatherGraph];    
     [defs setObject: ([showStockGraph state] == NSOnState ? @"YES" : @"NO")          forKey:XRG_showStockGraph];   
      
+    if (showAudioGraph.enabled) {
+        [defs setObject:([showAudioGraph state] == NSOnState ? @"YES" : @"NO") forKey:XRG_showAudioGraph];
+    }
+
     // CPU graph checkboxes
     [defs setObject: ([fastCPUUsageCheckbox state] == NSOnState ? @"YES" : @"NO")    forKey:XRG_showCPUBars];
     [defs setObject: ([enableAntiAliasing state] == NSOnState ? @"YES" : @"NO")      forKey:XRG_antiAliasing];
@@ -362,6 +366,17 @@
     [enableAntiAliasing setTarget:self.xrgGraphWindow];
     [enableAntiAliasing setAction:@selector(setAntiAliasing:)];
 	[enableAntiAliasing setState:self.xrgGraphWindow.appSettings.antiAliasing ? NSOnState : NSOffState];
+
+    [showAudioGraph setTarget:self.xrgGraphWindow];
+    [showAudioGraph setAction:@selector(setShowAudioGraph:)];
+    showAudioGraph.state = [[self.xrgGraphWindow.moduleManager getModuleByName:@"Audio"] isDisplayed]
+        ? NSControlStateValueOn : NSControlStateValueOff;
+    if (@available(macOS 14.2, *)) {
+        showAudioGraph.enabled = YES;
+    } else {
+        showAudioGraph.enabled = NO;
+        showAudioGraph.toolTip = @"Audio Graph requires macOS 14.2 or later";
+    }
 
     // Setup show CPU graph
     [showCPUGraph setTarget:self.xrgGraphWindow];

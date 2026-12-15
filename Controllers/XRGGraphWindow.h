@@ -34,6 +34,7 @@
 #import "XRGBatteryView.h"
 #import "XRGGPUView.h"
 #import "XRGTemperatureView.h"
+#import "XRGAudioView.h"
 #import "XRGBackgroundView.h"
 #import "XRGSettings.h"
 #import "XRGModuleManager.h"
@@ -71,6 +72,7 @@
 @property XRGStockView *stockView;
 @property XRGBatteryView *batteryView;
 @property XRGTemperatureView *temperatureView;
+@property XRGAudioView *audioView;
 @property (nonatomic) IBOutlet id backgroundView;
 
 @property BOOL draggingWindow;
@@ -109,6 +111,7 @@
 - (IBAction)setShowStockGraph:(id)sender;
 - (IBAction)setShowBatteryGraph:(id)sender;
 - (IBAction)setShowTemperatureGraph:(id)sender;
+- (IBAction)setShowAudioGraph:(id)sender;
 - (IBAction)setBorderWidthAction:(id)sender;
 - (IBAction)setGraphOrientation:(id)sender;
 - (IBAction)setAntiAliasing:(id)sender;

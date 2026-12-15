@@ -46,7 +46,7 @@
 		273ECF3E15740EAF00E65D82 /* XRGStock.m in Sources */ = {isa = PBXBuildFile; fileRef = 273ECEF715740EAF00E65D82 /* XRGStock.m */; };
 		273ECF3F15740EAF00E65D82 /* XRGURL.m in Sources */ = {isa = PBXBuildFile; fileRef = 273ECEF915740EAF00E65D82 /* XRGURL.m */; };
 		273ECF531574106600E65D82 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 273ECF4F1574106600E65D82 /* InfoPlist.strings */; };
-		273ECF541574106600E65D82 /* MainMenu.nib in Resources */ = {isa = PBXBuildFile; fileRef = 273ECF501574106600E65D82 /* MainMenu.nib */; };
+		273ECF541574106600E65D82 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 273ECF501574106600E65D82 /* MainMenu.xib */; };
 		273ECF551574106600E65D82 /* Preferences.nib in Resources */ = {isa = PBXBuildFile; fileRef = 273ECF511574106600E65D82 /* Preferences.nib */; };
 		273ECF64157413D200E65D82 /* icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 273ECF63157413D200E65D82 /* icon.icns */; };
 		273ECF661574145100E65D82 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 273ECF651574145100E65D82 /* IOKit.framework */; };
@@ -65,6 +65,9 @@
 		937851AA157CA243001D2A15 /* SMCInterface.m in Sources */ = {isa = PBXBuildFile; fileRef = 937851A8157CA243001D2A15 /* SMCInterface.m */; };
 		937851AD157CA5D0001D2A15 /* SMCSensors.m in Sources */ = {isa = PBXBuildFile; fileRef = 937851AC157CA5D0001D2A15 /* SMCSensors.m */; };
 		93C915F32550346600220EC5 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 93C915F22550346600220EC5 /* Accelerate.framework */; };
+		CA7010000000000000000102 /* XRGAudioView.m in Sources */ = {isa = PBXBuildFile; fileRef = CA7010000000000000000002 /* XRGAudioView.m */; };
+		CA7010000000000000000104 /* XRGAudioMiner.m in Sources */ = {isa = PBXBuildFile; fileRef = CA7010000000000000000004 /* XRGAudioMiner.m */; };
+		CA7010000000000000000105 /* System/Library/Frameworks/CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CA7010000000000000000005 /* System/Library/Frameworks/CoreAudio.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -141,7 +144,7 @@
 		273ECEF815740EAF00E65D82 /* XRGURL.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XRGURL.h; sourceTree = "<group>"; };
 		273ECEF915740EAF00E65D82 /* XRGURL.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XRGURL.m; sourceTree = "<group>"; };
 		273ECF4F1574106600E65D82 /* InfoPlist.strings */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; path = InfoPlist.strings; sourceTree = "<group>"; };
-		273ECF501574106600E65D82 /* MainMenu.nib */ = {isa = PBXFileReference; lastKnownFileType = wrapper.nib; path = MainMenu.nib; sourceTree = "<group>"; };
+		273ECF501574106600E65D82 /* MainMenu.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = MainMenu.xib; sourceTree = "<group>"; };
 		273ECF511574106600E65D82 /* Preferences.nib */ = {isa = PBXFileReference; lastKnownFileType = wrapper.nib; path = Preferences.nib; sourceTree = "<group>"; };
 		273ECF63157413D200E65D82 /* icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icon.icns; sourceTree = "<group>"; };
 		273ECF651574145100E65D82 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
@@ -178,6 +181,11 @@
 		937851AB157CA5D0001D2A15 /* SMCSensors.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMCSensors.h; sourceTree = "<group>"; };
 		937851AC157CA5D0001D2A15 /* SMCSensors.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SMCSensors.m; sourceTree = "<group>"; };
 		93C915F22550346600220EC5 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
+		CA7010000000000000000001 /* XRGAudioView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XRGAudioView.h; sourceTree = "<group>"; };
+		CA7010000000000000000002 /* XRGAudioView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XRGAudioView.m; sourceTree = "<group>"; };
+		CA7010000000000000000003 /* XRGAudioMiner.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XRGAudioMiner.h; sourceTree = "<group>"; };
+		CA7010000000000000000004 /* XRGAudioMiner.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XRGAudioMiner.m; sourceTree = "<group>"; };
+		CA7010000000000000000005 /* System/Library/Frameworks/CoreAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = System/Library/Frameworks/CoreAudio.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -186,6 +194,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				93C915F32550346600220EC5 /* Accelerate.framework in Frameworks */,
+				CA7010000000000000000105 /* System/Library/Frameworks/CoreAudio.framework in Frameworks */,
 				273ECF661574145100E65D82 /* IOKit.framework in Frameworks */,
 				273ECE6A15740DE700E65D82 /* Cocoa.framework in Frameworks */,
 			);
@@ -217,6 +226,7 @@
 				2746183B2738C1F30065D1E4 /* Kernel.framework */,
 				2746183A2738C1D90065D1E4 /* libsystem_kernel.tbd */,
 				93C915F22550346600220EC5 /* Accelerate.framework */,
+				CA7010000000000000000005 /* System/Library/Frameworks/CoreAudio.framework */,
 				2775AC211B42F4A700D867AC /* OpenGL.framework */,
 				273ECE6915740DE700E65D82 /* Cocoa.framework */,
 				273ECF651574145100E65D82 /* IOKit.framework */,
@@ -283,6 +293,8 @@
 				275842171D8E3F4800D0281F /* XRGNetMiner.m */,
 				2790FF7F2732BC6200B0A269 /* XRGBatteryMiner.h */,
 				2790FF802732BC6200B0A269 /* XRGBatteryMiner.m */,
+				CA7010000000000000000003 /* XRGAudioMiner.h */,
+				CA7010000000000000000004 /* XRGAudioMiner.m */,
 			);
 			path = "Data Miners";
 			sourceTree = SOURCE_ROOT;
@@ -292,6 +304,8 @@
 			children = (
 				273ECEA015740EAF00E65D82 /* XRGBackgroundView.h */,
 				273ECEA115740EAF00E65D82 /* XRGBackgroundView.m */,
+				CA7010000000000000000001 /* XRGAudioView.h */,
+				CA7010000000000000000002 /* XRGAudioView.m */,
 				273ECEA215740EAF00E65D82 /* XRGBatteryView.h */,
 				273ECEA315740EAF00E65D82 /* XRGBatteryView.m */,
 				273ECEA415740EAF00E65D82 /* XRGCPUView.h */,
@@ -335,7 +349,7 @@
 				273ECF63157413D200E65D82 /* icon.icns */,
 				273ECF4F1574106600E65D82 /* InfoPlist.strings */,
 				93151A0C254094EF0095E424 /* SMCSensorNames.plist */,
-				273ECF501574106600E65D82 /* MainMenu.nib */,
+				273ECF501574106600E65D82 /* MainMenu.xib */,
 				273ECF511574106600E65D82 /* Preferences.nib */,
 				278E90B823F21F6600874941 /* Sensors.xib */,
 				273ECED915740EAF00E65D82 /* Preferences-Appearance.tiff */,
@@ -474,7 +488,7 @@
 				278E90B923F21F6600874941 /* Sensors.xib in Resources */,
 				273ECF3515740EAF00E65D82 /* xtf.icns in Resources */,
 				273ECF531574106600E65D82 /* InfoPlist.strings in Resources */,
-				273ECF541574106600E65D82 /* MainMenu.nib in Resources */,
+				273ECF541574106600E65D82 /* MainMenu.xib in Resources */,
 				273ECF551574106600E65D82 /* Preferences.nib in Resources */,
 				273ECF64157413D200E65D82 /* icon.icns in Resources */,
 				271FA60F15AC79A100E16233 /* Online Help in Resources */,
@@ -510,8 +524,10 @@
 				273ECF0915740EAF00E65D82 /* XRGNetView.m in Sources */,
 				2755BBBC277E390200461C51 /* SMCSensorGroup.m in Sources */,
 				278606241B44741B00CC6249 /* XRGGPUView.m in Sources */,
+				CA7010000000000000000102 /* XRGAudioView.m in Sources */,
 				273ECF0A15740EAF00E65D82 /* XRGStockView.m in Sources */,
 				278606211B445FED00CC6249 /* XRGGPUMiner.m in Sources */,
+				CA7010000000000000000104 /* XRGAudioMiner.m in Sources */,
 				273ECF0B15740EAF00E65D82 /* XRGTemperatureView.m in Sources */,
 				273ECF0C15740EAF00E65D82 /* XRGWeatherView.m in Sources */,
 				27461834273716B10065D1E4 /* XRGAppleSiliconSensorMiner.m in Sources */,
@@ -633,7 +649,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3.2.1;
+				CURRENT_PROJECT_VERSION = 3.3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 28EXY66HMA;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -641,8 +657,8 @@
 				GCC_PREFIX_HEADER = "Other Sources/XRG-Prefix.pch";
 				GCC_VERSION = "";
 				INFOPLIST_FILE = "XRG-Info.plist";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				MARKETING_VERSION = 3.2.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.piatekjimenez.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
@@ -655,7 +671,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3.2.1;
+				CURRENT_PROJECT_VERSION = 3.3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 28EXY66HMA;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -663,8 +679,8 @@
 				GCC_PREFIX_HEADER = "Other Sources/XRG-Prefix.pch";
 				GCC_VERSION = "";
 				INFOPLIST_FILE = "XRG-Info.plist";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				MARKETING_VERSION = 3.2.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.piatekjimenez.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;

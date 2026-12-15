@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="17506" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -17,7 +17,7 @@
             <windowStyleMask key="styleMask" resizable="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES"/>
             <rect key="contentRect" x="684" y="184" width="84" height="710"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="3360" height="1867"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1800" height="1130"/>
             <value key="minSize" type="size" width="20" height="20"/>
             <view key="contentView" id="2">
                 <rect key="frame" x="0.0" y="0.0" width="84" height="710"/>
@@ -27,40 +27,44 @@
                         <rect key="frame" x="0.0" y="0.0" width="84" height="710"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                     </customView>
-                    <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="379" customClass="XRGGPUView">
-                        <rect key="frame" x="4" y="615" width="76" height="76"/>
+                    <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="379" userLabel="GPU View" customClass="XRGGPUView">
+                        <rect key="frame" x="4" y="619" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="309" customClass="XRGNetView">
-                        <rect key="frame" x="4" y="463" width="76" height="76"/>
+                        <rect key="frame" x="4" y="483" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
-                    <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="196" customClass="XRGCPUView">
-                        <rect key="frame" x="4" y="539" width="76" height="76"/>
+                    <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="196" userLabel="CPU View" customClass="XRGCPUView">
+                        <rect key="frame" x="4" y="551" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="221" customClass="XRGDiskView">
-                        <rect key="frame" x="4" y="387" width="76" height="76"/>
+                        <rect key="frame" x="4" y="415" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="239" customClass="XRGWeatherView">
-                        <rect key="frame" x="4" y="311" width="76" height="76"/>
+                        <rect key="frame" x="4" y="347" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="314" customClass="XRGMemoryView">
-                        <rect key="frame" x="4" y="235" width="76" height="76"/>
+                        <rect key="frame" x="4" y="279" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="317" customClass="XRGStockView">
-                        <rect key="frame" x="4" y="83" width="76" height="76"/>
+                        <rect key="frame" x="4" y="143" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="375" customClass="XRGTemperatureView">
-                        <rect key="frame" x="4" y="7" width="76" height="76"/>
+                        <rect key="frame" x="4" y="75" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                     <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="377" customClass="XRGBatteryView">
-                        <rect key="frame" x="4" y="159" width="76" height="76"/>
+                        <rect key="frame" x="4" y="211" width="76" height="68"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </customView>
+                    <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AuD-20-Viw" userLabel="Audio View" customClass="XRGAudioView">
+                        <rect key="frame" x="4" y="7" width="76" height="68"/>
                         <autoresizingMask key="autoresizingMask"/>
                     </customView>
                 </subviews>

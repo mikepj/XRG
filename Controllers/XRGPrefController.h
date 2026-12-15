@@ -56,6 +56,7 @@
     IBOutlet id showDiskGraph;
     IBOutlet id showWeatherGraph;
     IBOutlet id showStockGraph;
+    IBOutlet NSButton *showAudioGraph;
     IBOutlet id graphOrientation;
     IBOutlet id enableAntiAliasing;
     IBOutlet id graphRefreshValue;

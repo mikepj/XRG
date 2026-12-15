@@ -147,6 +147,7 @@ void sleepNotification(void *refcon, io_service_t service, natural_t messageType
     appDefs[XRG_showDiskGraph] = @"YES";
     appDefs[XRG_showWeatherGraph] = @"YES";
     appDefs[XRG_showStockGraph] = @"YES";
+    appDefs[XRG_showAudioGraph] = @"YES";
 	appDefs[XRG_showGPUGraph] = @"YES";
     appDefs[XRG_windowLevel] = @"0";
     appDefs[XRG_stickyWindow] = @"YES";
@@ -604,6 +605,14 @@ void sleepNotification(void *refcon, io_service_t service, natural_t messageType
     [self.moduleManager windowChangedToSize:[self frame].size];
 }
 
+- (IBAction)setShowAudioGraph:(id)sender {
+    [self.backgroundView expandWindow];
+    [self.moduleManager setModule:@"Audio" isDisplayed:([sender state] == NSOnState)];
+    [self setMinSize:[self.moduleManager getMinSize]];
+    [self checkWindowSize];
+    [self.moduleManager windowChangedToSize:[self frame].size];
+}
+
 - (IBAction)setWindowTitle:(id)sender {
     [self.appSettings setWindowTitle:[sender stringValue]];
     [self.backgroundView setNeedsDisplay:YES];
@@ -981,6 +990,7 @@ void sleepNotification(void *refcon, io_service_t service, natural_t messageType
 	BOOL wasMinimized = [defs boolForKey:XRG_windowIsMinimized];
 	[self.backgroundView expandWindow];
 	[defs setBool:wasMinimized forKey:XRG_windowIsMinimized];
+    [self.audioView stop];
     [defs synchronize];
 }
 
