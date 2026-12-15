@@ -140,7 +140,7 @@
 	NSMutableArray *accelerators = [NSMutableArray array];
 	NSMutableArray *pciDevices = [NSMutableArray array];
 	
-	if (IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching(kIOAcceleratorClassName), &iterator) == kIOReturnSuccess) {
+	if (IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(kIOAcceleratorClassName), &iterator) == kIOReturnSuccess) {
 		// Iterator for devices found
 		io_registry_entry_t regEntry;
 		
@@ -160,8 +160,9 @@
 		}
 		IOObjectRelease(iterator);
 	}
-	
-	if (IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOPCIDevice"), &iterator) == kIOReturnSuccess) {
+
+#if !defined(__arm64__)
+	if (IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOPCIDevice"), &iterator) == kIOReturnSuccess) {
 		io_registry_entry_t serviceObject;
 		while ((serviceObject = IOIteratorNext(iterator))) {
 			// Put this services object into a CF Dictionary object.
@@ -185,7 +186,8 @@
 		
 		IOObjectRelease(iterator);
 	}
-	
+#endif
+
 	NSInteger numValues = MIN(pciDevices.count, accelerators.count);
 
 	NSMutableArray *graphicsCards = [NSMutableArray array];		// An array of XRGGraphicsCard objects.
