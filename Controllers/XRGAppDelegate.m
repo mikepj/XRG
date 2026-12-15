@@ -97,6 +97,8 @@
 		[self.xrgGraphWindow.backgroundView setClickedMinimized:YES];
 	}
 
+    [self.xrgGraphWindow.backgroundView setNeedsDisplay:YES];
+
     if ([[NSUserDefaults standardUserDefaults] boolForKey:XRG_showSensorWindow]) {
         [self openSensorWindow:self];
     }

@@ -330,7 +330,7 @@
     } 
     
     [[myWindow contentView] setNeedsDisplay:YES];
-	
+    [myWindow.backgroundView setNeedsDisplay:YES];
 	
 //    if ([myWindow minimized]) return;
 //

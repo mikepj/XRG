@@ -50,10 +50,8 @@
         [self showUI:nil];
     }
     
-    isVertical = YES;
     inInner = inOuter = inHeader = NO;
     self.clickedMinimized = NO;
-    lastWidth = [self frame].size.width;
     
     [self registerForDraggedTypes:@[NSFilenamesPboardType]];
     
@@ -65,98 +63,53 @@
 	[parentWindow.moduleManager windowChangedToSize:self.frame.size];
 }
 
-- (void)offsetDrawingOrigin:(NSSize)offset {
-    [self translateOriginToPoint: NSMakePoint(offset.width, offset.height)];
+- (NSRect)titleRect {
+    CGFloat borderWidth = [parentWindow borderWidth];
+    CGFloat titleHeight = [appSettings textRectHeight];
+    NSRect inner = NSInsetRect(self.bounds, borderWidth, borderWidth);
+    if ([moduleManager graphOrientationVertical]) {
+        return NSMakeRect(NSMinX(inner), NSMaxY(inner) - titleHeight, NSWidth(inner), titleHeight);
+    }
+    return NSMakeRect(NSMinX(inner), NSMinY(inner), titleHeight, NSHeight(inner));
 }
 
-- (NSBezierPath *)outerPath {
-    int borderWidth = [parentWindow borderWidth];
+- (void)drawRect:(NSRect)dirtyRect {
+    CGFloat borderWidth = [parentWindow borderWidth];
+    NSBezierPath *borderPath = [NSBezierPath bezierPathWithRoundedRect:self.bounds
+                                                              xRadius:borderWidth
+                                                              yRadius:borderWidth];
 
-    return [NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:borderWidth yRadius:borderWidth];
-}
-
-- (NSBezierPath *)innerPath {
-    int borderWidth = [parentWindow borderWidth];
-    NSRect tmpRect = [self bounds];
-    tmpRect.origin.x += borderWidth;
-    tmpRect.origin.y = tmpRect.size.height - borderWidth - [appSettings textRectHeight];
-    tmpRect.size.width -= borderWidth * 2;
-    tmpRect.size.height = [appSettings textRectHeight];
-
-    return [NSBezierPath bezierPathWithRoundedRect:tmpRect xRadius:borderWidth yRadius:borderWidth];
-}
-
-- (void)drawRect:(NSRect)rect{
-    // Rotate the coordinate system if necessary
-    if (![moduleManager graphOrientationVertical] && isVertical) {
-        // first update our size:
-        NSRect f = [parentWindow frame];
-        f.origin = [self frame].origin;
-        [self setFrame:f];
-        // switch from vertical to horizontal
-        [self setBoundsRotation: 90];
-        [self translateOriginToPoint: NSMakePoint(0, 0 - [self frame].size.width)];
-        isVertical = NO;
-        lastWidth = [self frame].size.width;
-    }
-    if ([moduleManager graphOrientationVertical] && !isVertical) {
-        // first update our size:
-        NSRect f = [parentWindow frame];
-        f.origin = [self frame].origin;
-        [self setFrame:f];
-        // switch from horizontal to vertical
-        [self translateOriginToPoint: NSMakePoint(0, lastWidth)];
-        [self setBoundsRotation: 0];
-        [self setAutoresizesSubviews:YES];
-        isVertical = YES;
-    }
-    
-    if (!isVertical) {
-        if (lastWidth != [self frame].size.width) {
-            [self translateOriginToPoint:NSMakePoint(0, 0 - ([self frame].size.width - lastWidth))];
-            lastWidth = [self frame].size.width;
-        }
-    }
-	
-    NSGraphicsContext *gc = [NSGraphicsContext currentContext]; 
-    
-    // Draw the border
-    [[appSettings borderColor] set];
-    NSBezierPath *borderPath = [self outerPath];
-    
     NSBezierPath *excludePath = [NSBezierPath bezierPath];
     for (XRGModule *module in parentWindow.moduleManager.displayList) {
-        NSRect graphRect = module.reference.frame;
-        graphRect = [self convertRect:module.reference.bounds fromView:module.reference];
-        [excludePath appendBezierPath:[NSBezierPath bezierPathWithRect:graphRect]];
+        NSView *graphView = module.reference;
+        if (!graphView || graphView.hidden || NSIsEmptyRect(graphView.bounds)) continue;
+        NSRect graphRect = [self convertRect:graphView.bounds fromView:graphView];
+        [excludePath appendBezierPathWithRect:graphRect];
     }
 
-    [borderPath appendBezierPath:[excludePath bezierPathByReversingPath]];
+    [[appSettings borderColor] setFill];
+    [borderPath appendBezierPath:excludePath.bezierPathByReversingPath];
     [borderPath fill];
 
-    // Draw the title background
-    [[appSettings backgroundColor] set];
-    [[self innerPath] fill];
-    
-    // Draw the title
-    int borderWidth = [parentWindow borderWidth];
-    NSRect titleRect = NSMakeRect(borderWidth,
-                                  [self bounds].size.height - borderWidth - [appSettings textRectHeight],
-                                  [self bounds].size.width - 2 * borderWidth,
-                                  [appSettings textRectHeight]);
+    NSRect titleRect = [self titleRect];
+    [[appSettings backgroundColor] setFill];
+    [[NSBezierPath bezierPathWithRoundedRect:titleRect xRadius:borderWidth yRadius:borderWidth] fill];
     NSRectFill(titleRect);
-    
-    [gc setShouldAntialias:YES];
 
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext.currentContext setShouldAntialias:YES];
+    if (![moduleManager graphOrientationVertical]) {
+        // Rotate only the text. Keep the view bounds and AppKit's dirty region unchanged.
+        NSAffineTransform *transform = [NSAffineTransform transform];
+        [transform translateXBy:NSMaxX(titleRect) yBy:NSMinY(titleRect)];
+        [transform rotateByDegrees:90];
+        [transform concat];
+        titleRect = NSMakeRect(0, 0, NSHeight(titleRect), NSWidth(titleRect));
+    }
     NSString *title = [appSettings windowTitle];
-    if (!title || [title isEqualToString:@""]) {
-		[self.hostname drawInRect:titleRect withAttributes:[appSettings alignCenterAttributes]];
-    }
-    else {
-        [title drawInRect:titleRect withAttributes:[appSettings alignCenterAttributes]];
-    }
-    
-    [gc setShouldAntialias:YES];
+    if (title.length == 0) title = self.hostname;
+    [title drawInRect:titleRect withAttributes:[appSettings alignCenterAttributes]];
+    [NSGraphicsContext restoreGraphicsState];
 }
 
 - (void)getHostname {
@@ -173,9 +126,8 @@
 		else {
 			if (r.location != 0) newHostname = [s substringToIndex:r.location];
 		}
-		self.hostname = newHostname;
-
 		dispatch_async(dispatch_get_main_queue(), ^{
+			self.hostname = newHostname;
 			[self setNeedsDisplay:YES];
 		});
 	});
@@ -201,12 +153,9 @@
  	NSInteger originalWindowLevel = [parentWindow level];
 	viewPointClicked = [self convertPoint:[theEvent locationInWindow] fromView:nil];
 
-    // if it's a double click in the title bar, minimize the window
-    if ([theEvent clickCount] == 2) { 
-		NSRect frame    = [self bounds];
-		int borderWidth = [parentWindow borderWidth];
-		NSRect headerRect = NSMakeRect(frame.origin.x + borderWidth, frame.origin.y + frame.size.height - borderWidth - [appSettings textRectHeight], frame.size.width, [appSettings textRectHeight]);
-        if (NSPointInRect(viewPointClicked, headerRect)) {
+    // A double click in the title bar toggles the collapsed window.
+    if ([theEvent clickCount] == 2) {
+        if (NSPointInRect(viewPointClicked, [self titleRect])) {
             if ([parentWindow minimized]) {
                 self.clickedMinimized = NO;
                 [self expandWindow];
@@ -351,7 +300,8 @@
             [ref setNeedsDisplay:YES];
         }
     }
-    	
+    [self setNeedsDisplay:YES];
+
 	// Save in the preferences.
 	[[NSUserDefaults standardUserDefaults] setBool:NO forKey:XRG_windowIsMinimized];
 }

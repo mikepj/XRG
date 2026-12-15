@@ -35,11 +35,9 @@
     XRGSettings         *appSettings;
     id                  moduleManager;
     
-    float               lastWidth;
     bool                inInner;
     bool                inOuter;
     bool                inHeader;
-    bool                isVertical;
     bool                uiIsHidden;
     NSRect              unminimizedRect;
 	
@@ -54,7 +52,6 @@
 @property BOOL clickedMinimized;
 
 - (void)getHostname;
-- (void)offsetDrawingOrigin:(NSSize)offset;
 - (void)minimizeWindow;
 - (void)expandWindow;
 - (void)mouseDownAction:(NSEvent *)theEvent;
