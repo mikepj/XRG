@@ -449,7 +449,7 @@ int read_ApplePPP_data(io_stats *i_net, io_stats *o_net)
     
     if (connect(sock, (struct sockaddr *)&sun, sizeof(sun)) < 0)
     {
-        perror("Could not connect to pppconfd");
+        // Could not connect to pppconfd.
         goto out;
     }
     
